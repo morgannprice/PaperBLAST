@@ -13,6 +13,7 @@
 #	path -- which pathway the step is in
 #	step -- which step
 # In cluster mode, can format the output as tab-delimited (format=tsv) or as rules (format=rules)
+#	or as fasta (format=fasta)
 #	can also sort by organism (byorg)
 # Alternatively, browse the pathways or steps, use
 #	path=all to list the pathways, or
@@ -67,7 +68,7 @@ die "Can only use close if path and step is set"
   if $closeMode && !($pathSpec && $step);
 die "Format cannot be used with close mode" if $closeMode && $format ne "";
 die "Unknown format spec"
-  if $format ne "" && $format ne "tsv" && $format ne "rules";
+  if $format ne "" && $format ne "tsv" && $format ne "rules" && $format ne "fasta";
 my $byorg = param('byorg') || "";
 die "byorg cannot be used with close mode" if $byorg && $closeMode;
 die "byorg cannot be used with format" if $byorg && $format ne "";
@@ -138,6 +139,8 @@ if ($format eq "") {
   print "Content-Type:text\n\n";
   print "# query: $query\n" if $query ne "";
   print "# pathway $pathSpec step $step\n" if $pathSpec ne "" && $step ne "";
+} elsif ($format eq "fasta") {
+  print "Content-Type:text\n\n";
 } else {
   die "Unknown mode $format";
 }
@@ -612,9 +615,9 @@ unless ($format) {
     $viewBy = a({-href => $baseURL."&byorg=1"}, "by organism");
   }
   print p($clustReport,
-          "Download as", a({-href => "$baseURL&format=tsv"}, "table"),
-          "or as",
-	  a({-href => "$baseURL&format=rules"}, "draft rules"),
+          "Download as", a({-href => "$baseURL&format=tsv"}, "table,"),
+	  "as", a({-href => "$baseURL&format=rules"}, "draft rules,"),
+          "as", a({-href => "$baseURL&format=fasta"}, "fasta"), "(in cluster order),",
           "or view", $viewBy);
 }
 
@@ -712,6 +715,8 @@ if ($byorg) { # show by organism
         } elsif ($format eq "tsv") {
           $clusterId =~ s/ //;
           TSVPrint($clusterId, $id, $hitInfo{$id});
+        } elsif ($format eq "fasta") {
+          print ">" . $id . "\n" . $seqs{$id} . "\n";
         }
       }
       if ($format eq "rules") {
