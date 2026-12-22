@@ -502,8 +502,10 @@ sub MergeHits($$$$$$);
         }
         # select the best 1 or 2 scored paths, based on highest minScore,
         # or highest weighted (total) score, or highest #steps
+        # Round a multiple of the score because otherwise, floating point issues (?) can cause ties
+        # to be broken randomly
         @scoredPaths = sort { $b->{minScore} <=> $a->{minScore}
-                              || $b->{score} <=> $a->{score}
+                              || int(10000 * $b->{score}) <=> int(10000 * $a->{score})
                               || $b->{n} <=> $a->{n} } @scoredPaths;
         die unless @scoredPaths > 0;
         $ruleScores{$orgId}{$pathwayId}{$ruleId} = $scoredPaths[0];
